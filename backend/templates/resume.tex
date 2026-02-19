@@ -1,0 +1,78 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[empty]{fullpage}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\usepackage{enumitem}
+
+\titleformat{\section}{
+  \vspace{-5pt}\scshape\raggedright\large
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+\begin{document}
+
+% Header
+\begin{center}
+    \textbf{\Huge \scshape {{ basics.name }}} \\ \vspace{2pt}
+    \small 
+    {% if basics.email %}\href{mailto:{{ basics.email }}}{ {{ basics.email }} } | {% endif %}
+    {% if basics.phone %}{{ basics.phone }} | {% endif %}
+    {% if basics.url %}\href{ {{ basics.url }} }{Portfolio} | {% endif %}
+    {% if basics.location.address %}{{ basics.location.address }}{% endif %}
+\end{center}
+
+% Education
+{% if education %}
+\section*{Education}
+\begin{itemize}[leftmargin=0.15in, label={}]
+    {% for edu in education %}
+    \item
+      \textbf{ {{ edu.institution }} } \hfill \textit{ {{ edu.startDate }} -- {{ edu.endDate }} } \\
+      \textit{ {{ edu.area }} } \hfill {{ edu.score }}
+    {% endfor %}
+\end{itemize}
+{% endif %}
+
+% Experience
+{% if experience %}
+\section*{Experience}
+\begin{itemize}[leftmargin=0.15in, label={}]
+    {% for job in experience %}
+    \item
+      \textbf{ {{ job.name }} } \hfill \textit{ {{ job.startDate }} -- {{ job.endDate }} } \\
+      \textit{ {{ job.position }} }
+      \begin{itemize}[leftmargin=0.2in]
+        {% for bullet in job.highlights %}
+        \item {{ bullet }}
+        {% endfor %}
+      \end{itemize}
+    {% endfor %}
+\end{itemize}
+{% endif %}
+
+% Projects
+{% if projects %}
+\section*{Projects}
+\begin{itemize}[leftmargin=0.15in, label={}]
+    {% for proj in projects %}
+    \item
+      \textbf{ {{ proj.name }} } \hfill \textit{ {{ proj.startDate }} -- {{ proj.endDate }} } \\
+      \textit{ {{ proj.description }} }
+      \begin{itemize}[leftmargin=0.2in]
+        {% for bullet in proj.highlights %}
+        \item {{ bullet }}
+        {% endfor %}
+      \end{itemize}
+    {% endfor %}
+\end{itemize}
+{% endif %}
+
+% Skills
+{% if skills %}
+\section*{Skills}
+\begin{itemize}[leftmargin=0.15in, label={}]
+    \item {{ skills | join(', ') }}
+\end{itemize}
+{% endif %}
+
+\end{document}
