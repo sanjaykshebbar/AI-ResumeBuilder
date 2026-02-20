@@ -6,6 +6,7 @@ from database import get_db, engine, Base
 from models import Settings, ResumeModel, Resume
 from services import security, openai_service
 from services.pdf_service import generate_pdf
+from services import ota_service
 import json
 import os
 
@@ -127,3 +128,22 @@ def download_pdf(filename: str):
     if not os.path.exists(file_path):
         raise HTTPException(status_code=404, detail="File not found")
     return FileResponse(file_path, media_type="application/pdf", filename=filename)
+
+
+# ── System / OTA Endpoints ─────────────────────────────────────────────────
+
+@app.get("/system/version")
+def get_version():
+    """Return current deployed git commit info."""
+    return ota_service.get_current_version()
+
+@app.post("/system/update")
+def trigger_update():
+    """
+    Pull latest code from git.
+    After this, restart the container (or use /system/reload) to apply changes.
+    """
+    result = ota_service.pull_latest()
+    if not result["success"]:
+        raise HTTPException(status_code=500, detail=result)
+    return result

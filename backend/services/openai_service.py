@@ -1,49 +1,56 @@
 from openai import OpenAI
-import json
-from typing import List, Dict
-from models import Resume, Experience
-import heapq
 
 def get_client(api_key: str):
     return OpenAI(api_key=api_key)
 
 def rewrite_bullet(bullet: str, api_key: str) -> str:
+    """Rewrite a single bullet point to be ATS-friendly."""
     client = get_client(api_key)
     try:
         response = client.chat.completions.create(
             model="gpt-3.5-turbo",
             messages=[
-                {"role": "system", "content": "You are an expert resume writer. Rewrite the following bullet point to be ATS-friendly, use strong action verbs, add measurable impact if possible, remove formatting/pronouns, and keep it under 22 words. Return ONLY the rewritten bullet."},
+                {
+                    "role": "system",
+                    "content": (
+                        "You are an expert resume writer. Rewrite the following bullet point to be "
+                        "ATS-friendly: use a strong action verb, quantify impact where possible, "
+                        "remove pronouns and filler words. Keep it under 22 words. "
+                        "Return ONLY the rewritten bullet with no leading dash or asterisk."
+                    )
+                },
                 {"role": "user", "content": bullet}
             ],
             temperature=0.7,
             max_tokens=60
         )
-        return response.choices[0].message.content.strip()
+        return response.choices[0].message.content.strip().lstrip("-• ").strip()
     except Exception as e:
         print(f"Error rewriting bullet: {e}")
-        return bullet
+        return bullet  # Return original on failure
+
 
 def optimize_resume(resume_data: dict, api_key: str) -> dict:
     """
-    Orchestrates the optimization:
-    1. Rewrite bullets
-    2. Compress if needed
+    Rewrites all experience and project bullets using AI.
+    No bullet count limit is enforced — all bullets are preserved and rewritten.
     """
-    # 1. Rewrite bullets
-    if 'experience' in resume_data:
-        for exp in resume_data['experience']:
-            if 'highlights' in exp:
-                exp['highlights'] = [rewrite_bullet(b, api_key) for b in exp['highlights']]
-    
-    # 2. Compress (Simple logic as requested)
-    # - Limit max 4 bullets per job
-    if 'experience' in resume_data:
-        for exp in resume_data['experience']:
-            if 'highlights' in exp and len(exp['highlights']) > 4:
-                # Keep top 4 longest bullets (assuming length = detail/impact)
-                # "Remove weakest bullets (rank by length)" -> Interpret as keeping longest
-                exp['highlights'].sort(key=len, reverse=True)
-                exp['highlights'] = exp['highlights'][:4]
+    # Rewrite experience bullets (ALL bullets, no cap)
+    for exp in resume_data.get("experience", []):
+        if exp.get("highlights"):
+            exp["highlights"] = [
+                rewrite_bullet(b, api_key)
+                for b in exp["highlights"]
+                if b.strip()
+            ]
+
+    # Also rewrite project highlights
+    for proj in resume_data.get("projects", []):
+        if proj.get("highlights"):
+            proj["highlights"] = [
+                rewrite_bullet(b, api_key)
+                for b in proj["highlights"]
+                if b.strip()
+            ]
 
     return resume_data

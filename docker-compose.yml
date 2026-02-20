@@ -1,27 +1,20 @@
 services:
-  backend:
-    build: ./backend
-    container_name: resume_backend
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: resume_app
     ports:
+      - "3000:80"
       - "8000:8000"
     volumes:
-      - ./backend:/app
-      - resume_db:/app/data
-      - generated_pdfs:/app/generated
+      - resume_data:/app/data
+      - resume_pdfs:/app/generated
     environment:
       - DATABASE_URL=sqlite:///./data/resume.db
       - FERNET_SECRET=${FERNET_SECRET}
     restart: unless-stopped
 
-  frontend:
-    build: ./frontend
-    container_name: resume_frontend
-    ports:
-      - "3000:80"
-    depends_on:
-      - backend
-    restart: unless-stopped
-
 volumes:
-  resume_db:
-  generated_pdfs:
+  resume_data:
+  resume_pdfs:
