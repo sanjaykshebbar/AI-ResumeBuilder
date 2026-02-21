@@ -1,77 +1,103 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
 \usepackage[empty]{fullpage}
 \usepackage[hidelinks]{hyperref}
 \usepackage{titlesec}
 \usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{parskip}
 
 \titleformat{\section}{
-  \vspace{-5pt}\scshape\raggedright\large
-}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+  \vspace{-4pt}\scshape\raggedright\large
+}{}{0em}{}[\color{black}\titlerule \vspace{-4pt}]
+
+\setlength{\parindent}{0pt}
+\pagestyle{empty}
 
 \begin{document}
 
-% Header
+%--- HEADER ---
 \begin{center}
-    \textbf{\Huge \scshape {{ basics.name }}} \\ \vspace{2pt}
-    \small 
-    {% if basics.email %}\href{mailto:{{ basics.email }}}{ {{ basics.email }} } | {% endif %}
-    {% if basics.phone %}{{ basics.phone }} | {% endif %}
-    {% if basics.url %}\href{ {{ basics.url }} }{Portfolio} | {% endif %}
-    {% if basics.location.address %}{{ basics.location.address }}{% endif %}
+    {\Huge \textbf{ {{ basics.name | e }} }} \\[4pt]
+    \small
+    {% if basics.email %}\href{mailto:{{ basics.email | e }}}{ {{ basics.email | e }} }{% if basics.phone or basics.url or basics.location %} $|$ {% endif %}{% endif %}
+    {% if basics.phone %}{{ basics.phone | e }}{% if basics.url or basics.location %} $|$ {% endif %}{% endif %}
+    {% if basics.url %}\href{ {{ basics.url | e }} }{Portfolio}{% if basics.location %} $|$ {% endif %}{% endif %}
+    {% if basics.location and basics.location.address %}{{ basics.location.address | e }}{% endif %}
 \end{center}
 
-% Education
+\vspace{2pt}
+
+%--- EDUCATION ---
 {% if education %}
 \section*{Education}
-\begin{itemize}[leftmargin=0.15in, label={}]
+\begin{itemize}[leftmargin=0.15in, label={}, itemsep=4pt]
     {% for edu in education %}
     \item
-      \textbf{ {{ edu.institution }} } \hfill \textit{ {{ edu.startDate }} -- {{ edu.endDate }} } \\
-      \textit{ {{ edu.area }} } \hfill {{ edu.score }}
+      \textbf{ {{ edu.institution | e }} }
+      {% if edu.startDate or edu.endDate %}\hfill \textit{ {{ edu.startDate | e }} -- {{ edu.endDate | e }} }{% endif %} \\
+      \textit{ {{ edu.studyType | e }}{% if edu.area %}, {{ edu.area | e }}{% endif %} }
+      {% if edu.score %}\hfill GPA: {{ edu.score | e }}{% endif %}
     {% endfor %}
 \end{itemize}
 {% endif %}
 
-% Experience
+%--- EXPERIENCE ---
 {% if experience %}
 \section*{Experience}
-\begin{itemize}[leftmargin=0.15in, label={}]
+\begin{itemize}[leftmargin=0.15in, label={}, itemsep=6pt]
     {% for job in experience %}
     \item
-      \textbf{ {{ job.name }} } \hfill \textit{ {{ job.startDate }} -- {{ job.endDate }} } \\
-      \textit{ {{ job.position }} }
-      \begin{itemize}[leftmargin=0.2in]
+      \textbf{ {{ job.name | e }} }
+      {% if job.startDate or job.endDate %}\hfill \textit{ {{ job.startDate | e }} -- {{ job.endDate | e }} }{% endif %} \\
+      \textit{ {{ job.position | e }} }
+      {% if job.highlights %}
+      \begin{itemize}[leftmargin=0.2in, itemsep=1pt]
         {% for bullet in job.highlights %}
-        \item {{ bullet }}
+        \item {{ bullet | e }}
         {% endfor %}
       \end{itemize}
+      {% endif %}
     {% endfor %}
 \end{itemize}
 {% endif %}
 
-% Projects
+%--- PROJECTS ---
 {% if projects %}
 \section*{Projects}
-\begin{itemize}[leftmargin=0.15in, label={}]
+\begin{itemize}[leftmargin=0.15in, label={}, itemsep=6pt]
     {% for proj in projects %}
     \item
-      \textbf{ {{ proj.name }} } \hfill \textit{ {{ proj.startDate }} -- {{ proj.endDate }} } \\
-      \textit{ {{ proj.description }} }
-      \begin{itemize}[leftmargin=0.2in]
+      \textbf{ {{ proj.name | e }} }
+      {% if proj.startDate or proj.endDate %}\hfill \textit{ {{ proj.startDate | e }} -- {{ proj.endDate | e }} }{% endif %}
+      {% if proj.description %}\\ \textit{ {{ proj.description | e }} }{% endif %}
+      {% if proj.highlights %}
+      \begin{itemize}[leftmargin=0.2in, itemsep=1pt]
         {% for bullet in proj.highlights %}
-        \item {{ bullet }}
+        \item {{ bullet | e }}
         {% endfor %}
       \end{itemize}
+      {% endif %}
     {% endfor %}
 \end{itemize}
 {% endif %}
 
-% Skills
+%--- SKILLS ---
 {% if skills %}
 \section*{Skills}
 \begin{itemize}[leftmargin=0.15in, label={}]
-    \item {{ skills | join(', ') }}
+    \item {{ skills | join(', ') | e }}
+\end{itemize}
+{% endif %}
+
+%--- CERTIFICATIONS ---
+{% if certifications %}
+\section*{Certifications}
+\begin{itemize}[leftmargin=0.15in, label={}, itemsep=2pt]
+    {% for cert in certifications %}
+    \item {{ cert | e }}
+    {% endfor %}
 \end{itemize}
 {% endif %}
 
