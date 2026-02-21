@@ -6,9 +6,11 @@ from database import get_db, engine, Base
 from models import Settings, ResumeModel, Resume
 from services import security, openai_service
 from services.pdf_service import generate_pdf
+from services.parser_service import extract_text_from_file
 from services import ota_service
 import json
 import os
+from fastapi import UploadFile, File
 
 # Create tables
 Base.metadata.create_all(bind=engine)
@@ -104,6 +106,27 @@ def optimize_resume_endpoint(id: int, db: Session = Depends(get_db)):
     db.commit()
     
     return optimized_data
+
+@app.post("/resume/parse")
+async def parse_resume_upload(file: UploadFile = File(...), db: Session = Depends(get_db)):
+    # Get API Key
+    settings = db.query(Settings).first()
+    if not settings or not settings.encrypted_api_key:
+        raise HTTPException(status_code=400, detail="OpenAI API key not configured")
+    
+    api_key = security.decrypt_key(settings.encrypted_api_key)
+    
+    # Read file
+    try:
+        content = await file.read()
+        raw_text = extract_text_from_file(content, file.filename)
+        
+        # Parse with AI
+        parsed_data = openai_service.parse_resume_text(raw_text, api_key)
+        
+        return parsed_data
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to parse resume: {str(e)}")
 
 @app.post("/resume/{id}/compile")
 def compile_resume(id: int, db: Session = Depends(get_db)):

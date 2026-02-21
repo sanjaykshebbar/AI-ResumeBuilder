@@ -68,3 +68,35 @@ def optimize_resume(resume_data: dict, api_key: str) -> dict:
                 print(f"[openai] Bullet rewrite failed for {section}[{i}][{j}]: {e}")
 
     return resume_data
+
+
+def parse_resume_text(text: str, api_key: str) -> dict:
+    """Uses OpenAI to parse raw resume text into JSON format."""
+    client = get_client(api_key)
+    try:
+        response = client.chat.completions.create(
+            model="gpt-3.5-turbo", # Use GPT-4 if available for better parsing
+            messages=[
+                {
+                    "role": "system",
+                    "content": (
+                        "You are a parser that converts raw resume text into a structured JSON format. "
+                        "The output MUST strictly follow this JSON schema: "
+                        "{ \"basics\": { \"name\": \"\", \"label\": \"\", \"email\": \"\", \"phone\": \"\", \"url\": \"\", \"location\": { \"address\": \"\" } }, "
+                        "\"skills\": [\"\"], \"experience\": [{ \"name\": \"\", \"position\": \"\", \"startDate\": \"\", \"endDate\": \"\", \"highlights\": [\"\"] }], "
+                        "\"projects\": [{ \"name\": \"\", \"description\": \"\", \"startDate\": \"\", \"endDate\": \"\", \"url\": \"\", \"highlights\": [\"\"] }], "
+                        "\"education\": [{ \"institution\": \"\", \"area\": \"\", \"studyType\": \"\", \"score\": \"\", \"startDate\": \"\", \"endDate\": \"\" }], "
+                        "\"certifications\": [\"\"] } "
+                        "Return ONLY the raw JSON string. If a field is missing, use an empty string or empty list as appropriate."
+                    )
+                },
+                {"role": "user", "content": f"Parse the following resume text:\n\n{text}"}
+            ],
+            temperature=0,
+            response_format={"type": "json_object"}
+        )
+        import json
+        return json.loads(response.choices[0].message.content)
+    except Exception as e:
+        print(f"[openai] Error parsing resume text: {e}")
+        raise e

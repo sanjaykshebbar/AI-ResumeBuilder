@@ -7,10 +7,14 @@
 \usepackage{enumitem}
 \usepackage{xcolor}
 \usepackage{parskip}
+\usepackage{helvet} % Professional sans-serif font
+\renewcommand{\familydefault}{\sfdefault} % Set as default
 
 \titleformat{\section}{
-  \vspace{-4pt}\scshape\raggedright\large
+  \vspace{-6pt}\scshape\raggedright\Large\bfseries
 }{}{0em}{}[\color{black}\titlerule \vspace{-4pt}]
+
+\titlespacing{\section}{0pt}{12pt}{8pt}
 
 \setlength{\parindent}{0pt}
 \pagestyle{empty}
@@ -32,13 +36,12 @@
 %--- EDUCATION ---
 {% if education %}
 \section*{Education}
-\begin{itemize}[leftmargin=0.15in, label={}, itemsep=4pt]
+\begin{itemize}[leftmargin=0.15in, label={}, itemsep=8pt]
     {% for edu in education %}
     \item
-      \textbf{ {{ edu.institution | e }} }
-      {% if edu.startDate or edu.endDate %}\hfill \textit{ {{ edu.startDate | e }} -- {{ edu.endDate | e }} }{% endif %} \\
+      \textbf{\large {{ edu.institution | e }} } \hfill \textbf{ {{ edu.score | e }} } \\
       \textit{ {{ edu.studyType | e }}{% if edu.area %}, {{ edu.area | e }}{% endif %} }
-      {% if edu.score %}\hfill GPA: {{ edu.score | e }}{% endif %}
+      {% if edu.startDate or edu.endDate %}\hfill \textit{ {{ edu.startDate | e }} -- {{ edu.endDate | e }} }{% endif %}
     {% endfor %}
 \end{itemize}
 {% endif %}
@@ -46,14 +49,13 @@
 %--- EXPERIENCE ---
 {% if experience %}
 \section*{Experience}
-\begin{itemize}[leftmargin=0.15in, label={}, itemsep=6pt]
+\begin{itemize}[leftmargin=0.15in, label={}, itemsep=10pt]
     {% for job in experience %}
     \item
-      \textbf{ {{ job.name | e }} }
-      {% if job.startDate or job.endDate %}\hfill \textit{ {{ job.startDate | e }} -- {{ job.endDate | e }} }{% endif %} \\
-      \textit{ {{ job.position | e }} }
+      \textbf{\large {{ job.name | e }} } \hfill \textit{ {{ job.startDate | e }} -- {{ job.endDate | e }} } \\
+      \textbf{ {{ job.position | e }} }
       {% if job.highlights %}
-      \begin{itemize}[leftmargin=0.2in, itemsep=1pt]
+      \begin{itemize}[leftmargin=0.2in, itemsep=2pt, topsep=2pt]
         {% for bullet in job.highlights %}
         \item {{ bullet | e }}
         {% endfor %}

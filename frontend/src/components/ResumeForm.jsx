@@ -106,6 +106,36 @@ export default function ResumeForm() {
         finally { setLoading(false); }
     };
 
+    const handleImport = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        setLoading(true); showBanner('Parsing resume... this may take a moment.', 'info');
+        const formData = new FormData();
+        formData.append('file', file);
+
+        try {
+            const res = await api.post('/resume/parse', formData, {
+                headers: { 'Content-Type': 'multipart/form-data' }
+            });
+            const d = res.data;
+            reset({
+                ...d,
+                skills: (d.skills || []).join(', '),
+                certifications: (d.certifications || []).join('\n'),
+                experience: (d.experience || []).map(e => ({ ...e, highlights: (e.highlights || []).join('\n') })),
+                projects: (d.projects || []).map(p => ({ ...p, highlights: (p.highlights || []).join('\n') })),
+            });
+            showBanner('Resume imported successfully!', 'success');
+            setResumeId(null); // Reset ID since it's a new import
+        } catch (err) {
+            showBanner('Error importing resume: ' + (err.response?.data?.detail || err.message), 'error');
+        } finally {
+            setLoading(false);
+            e.target.value = ''; // Reset input
+        }
+    };
+
     return (
         <div className="max-w-4xl mx-auto pb-20">
             {/* Header */}
@@ -115,6 +145,10 @@ export default function ResumeForm() {
                     <p className="text-gray-500 text-sm">Build your ATS-friendly resume below.</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
+                    <label className="btn-secondary cursor-pointer">
+                        {loading ? '…' : 'Import Resume'}
+                        <input type="file" className="hidden" onChange={handleImport} accept=".pdf,.docx,.txt" disabled={loading} />
+                    </label>
                     <button onClick={handleSubmit(onSave)} disabled={loading} className="btn-secondary">
                         {loading ? '…' : 'Save Draft'}
                     </button>
