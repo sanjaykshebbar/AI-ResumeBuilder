@@ -42,6 +42,7 @@ export default function ResumeForm() {
             education: [],
             projects: [],
             skills: '',
+            certifications: '',
         },
     });
 
@@ -59,6 +60,7 @@ export default function ResumeForm() {
     const processData = (data) => ({
         ...data,
         skills: data.skills.split(',').map(s => s.trim()).filter(Boolean),
+        certifications: (data.certifications || '').split('\n').map(s => s.trim()).filter(Boolean),
         experience: data.experience.map(e => ({ ...e, highlights: (typeof e.highlights === 'string' ? e.highlights : '').split('\n').map(s => s.trim()).filter(Boolean) })),
         projects: data.projects.map(p => ({ ...p, highlights: (typeof p.highlights === 'string' ? p.highlights : '').split('\n').map(s => s.trim()).filter(Boolean) })),
     });
@@ -82,6 +84,7 @@ export default function ResumeForm() {
             reset({
                 ...d,
                 skills: d.skills.join(', '),
+                certifications: (d.certifications || []).join('\n'),
                 experience: d.experience.map(e => ({ ...e, highlights: e.highlights.join('\n') })),
                 projects: d.projects.map(p => ({ ...p, highlights: p.highlights.join('\n') })),
             });
@@ -233,6 +236,13 @@ export default function ResumeForm() {
                         <TextArea register={register} name="skills" placeholder="Python, React, Docker, PostgreSQL, Kubernetes, TypeScript..." rows={3} />
                     </Field>
                     <p className="text-xs text-gray-600 mt-2">These will be deduplicated and merged automatically during optimization.</p>
+                </SectionCard>
+
+                {/* CERTIFICATIONS */}
+                <SectionCard title="Certifications" icon="🏅">
+                    <Field label="One certification per line">
+                        <TextArea register={register} name="certifications" placeholder="AWS Certified Solutions Architect – 2024&#10;Google Professional Cloud Engineer – 2023" rows={4} />
+                    </Field>
                 </SectionCard>
 
             </form>

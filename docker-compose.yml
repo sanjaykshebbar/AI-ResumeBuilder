@@ -13,6 +13,7 @@ services:
     environment:
       - DATABASE_URL=sqlite:///./data/resume.db
       - FERNET_SECRET=${FERNET_SECRET}
+      - GIT_REPO_URL=${GIT_REPO_URL:-}
     restart: unless-stopped
 
 volumes:
